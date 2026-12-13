@@ -61,7 +61,7 @@ def main() -> None:
     cnpj = c.get("/api/entry-points").json()["applicants"][0]["cnpj"]
 
     status("CNPJ de 10 mil caracteres vira 404", c.get("/api/group/" + "9" * 10_000), {404})
-    for label, raw in [("zero-width", "​" + cnpj), ("RTL + emoji", "‮🔥" + cnpj),
+    for label, raw in [("zero-width", "\u200b" + cnpj), ("RTL + emoji", "\u202e🔥" + cnpj),
                        ("NUL", "%00"), ("só espaços", "%20%20"), ("$where", '{"$where":"sleep(5000)"}'),
                        ("$gt", '{"$gt":""}')]:
         status(f"CNPJ {label} não casa nada (404)", c.get("/api/group/" + raw), {404})
@@ -88,7 +88,7 @@ def main() -> None:
     status("JSON malformado é 422", c.post("/api/search/companies", content=b'{"q": "a",',
                                             headers={"content-type": "application/json"}), {422})
     status("q de 1 MB é 422", c.post("/api/search/companies", json={"q": "a" * 1_000_000}), {422})
-    for label, q in [("zero-width", "​​"), ("RTL + emoji", "‮🔥 Ltda"), ("CJK", "株式会社")]:
+    for label, q in [("zero-width", "\u200b\u200b"), ("RTL + emoji", "\u202e🔥 Ltda"), ("CJK", "株式会社")]:
         status(f"busca {label} responde sem 500", c.post("/api/search/companies", json={"q": q}), {200, 503})
     status("case_id com operador é 404", c.get("/api/credit/case/" + '{"$ne":null}'), {404})
     status("token de revisão forjado é 409", c.post("/api/credit/review", json={"investigation_token": "a" * 50}), {409})

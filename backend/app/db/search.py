@@ -116,7 +116,6 @@ def _busca_socios(
             warnings.append({"feature": "people_search", "status": "QUERY_FAILED"})
         return []
 
-    db = get_db()
     saida = []
     for p in achados:
         # Quantas empresas essa pessoa controla? É o número que diz se vale olhar:

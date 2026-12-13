@@ -83,7 +83,7 @@ export default function ValidationPage() {
       const d = await r.json()
       if (!validEvidenceReport(d)) throw new Error('invalid')
       if (active) { setData(d); setError(false) }
-    }).catch(e => { if (active) setError(true) }).finally(() => clearTimeout(timer))
+    }).catch(() => { if (active) setError(true) }).finally(() => clearTimeout(timer))
     return () => { active = false; clearTimeout(timer); controller.abort() }
   },[attempt])
   const audit = data?.audit[selected]

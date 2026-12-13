@@ -55,7 +55,7 @@ def seed(db) -> None:
     companies += [company("self")]
     companies += [company(f"ch{i}") for i in range(CHAIN)]
     companies += [company("dangling")]
-    companies += [company("unicode", nome="Ação ⚡ ‮שלום​ Ltda")]
+    companies += [company("unicode", nome="Ação ⚡ \u202eשלום\u200b Ltda")]
     db.companies.insert_many(companies, ordered=False)
     edges = [edge(f"h{i}", "company_hub", f"company_leaf{i}") for i in range(HUB_CHILDREN)]
     edges += [edge("c0", "company_cyc0", "company_cyc1"), edge("c1", "company_cyc1", "company_cyc2"),
@@ -120,7 +120,7 @@ def run() -> None:
         check("razão social com RTL/emoji/zero-width volta intacta",
               r.status_code == 200 and any("⚡" in n["label"] for n in r.json()["nodes"]))
 
-        for path in ["/api/group/" + '{"$gt":""}', "/api/group/%00", "/api/group/" + "​"]:
+        for path in ["/api/group/" + '{"$gt":""}', "/api/group/%00", "/api/group/" + "\u200b"]:
             r = api.get(path)
             check(f"id malformado {path[11:21]!r} vira 404", r.status_code == 404, f"HTTP {r.status_code}")
 

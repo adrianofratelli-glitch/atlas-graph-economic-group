@@ -534,7 +534,6 @@ def main() -> None:
     # Carga limpa usa `insert_many`; reexecução usa upsert. A escolha muda a
     # vazão em várias vezes, e é ela que o benchmark de carga mede.
     limpo = db.companies.estimated_document_count() == 0
-    escrever = bulk_insert if limpo else bulk_replace
     print("modo de escrita:", "insert_many (carga limpa)" if limpo else "upsert (reexecução)")
 
     pares, holdings, vitrine, vitrine_grupos, setor_por_empresa, pontes = monta_topologia(

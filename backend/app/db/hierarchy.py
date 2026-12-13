@@ -139,7 +139,7 @@ def portfolio(advisor_id: str, limite_empresas: int = 50) -> dict[str, Any]:
             lambda: bounded_aggregate(get_db().advisors, pipeline),
             "carteira do escopo",
         )
-    except OperationFailure as exc:
+    except OperationFailure:
         raise  # Timeout/indisponibilidade não são usuário inexistente (404).
 
     if not docs:

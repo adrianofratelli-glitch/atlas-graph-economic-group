@@ -130,7 +130,7 @@ class SseTests(unittest.TestCase):
 
     def test_async_stream_does_not_block_and_stops_on_disconnect(self):
         q: queue.Queue = queue.Queue()
-        q.put_nowait({"type": "review_opened", "nome": "Ação ✓ ‮"})
+        q.put_nowait({"type": "review_opened", "nome": "Ação ✓ \u202e"})
         calls = {"n": 0}
 
         async def disconnected():
