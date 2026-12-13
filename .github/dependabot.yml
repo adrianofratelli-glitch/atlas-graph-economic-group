@@ -14,6 +14,8 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "pymongo"  # teto declarado no manifesto
+        versions: [">=5"]
   - package-ecosystem: pip
     directory: "/data-generator"
     versioning-strategy: increase-if-necessary
@@ -27,6 +29,23 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "pymongo"  # teto declarado no manifesto
+        versions: [">=5"]
+  - package-ecosystem: pip
+    directory: "/queries"
+    versioning-strategy: increase-if-necessary
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      menores:
+        update-types: [minor, patch]
+    # major quebra demo (ex.: langfuse>=3 quebra em silêncio; regra do workspace pina <3): decisão manual
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "pymongo"  # teto declarado no manifesto
+        versions: [">=5"]
   - package-ecosystem: npm
     directory: "/frontend"
     versioning-strategy: increase-if-necessary
