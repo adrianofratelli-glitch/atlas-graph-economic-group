@@ -44,9 +44,11 @@ Banco: `graph_grupo_economico`. Portas: backend `8350`, frontend `5350`.
 
 ## Componentes do backend
 
-Nenhuma rota (`backend/main.py`) importa `pymongo` diretamente. Toda query
-vive em `backend/app/db/`; `main.py` só expõe HTTP e traduz exceção em status
-code. Isso é o que permite trocar driver ou versão sem tocar nas rotas.
+As rotas ficam todas em `backend/main.py` (`backend/app/routes/` só tem
+`__init__.py`). A regra é que query viva em `backend/app/db/` e `main.py` só
+exponha HTTP e traduza exceção em status code (importa só `pymongo.errors`).
+Exceções que existem hoje: `/health`, `/api/hierarchy/roster` e
+`/api/alerts/recent` consultam via `get_db()` direto em `main.py`.
 
 | Arquivo | Responsabilidade |
 |---|---|

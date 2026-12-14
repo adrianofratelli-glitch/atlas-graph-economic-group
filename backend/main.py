@@ -1,7 +1,8 @@
 """API HTTP. Esta camada expõe HTTP e traduz exceção em código de status.
 
-Nenhuma rota importa `pymongo`: toda query vive em `app/db/`. É o que permite
-trocar driver ou versão sem tocar nas rotas.
+Query nova vai em `app/db/`. Exceções existentes: `pymongo.errors` para traduzir
+exceção em status e leituras simples em /health, /api/hierarchy/roster e
+/api/alerts/recent; não as amplie.
 """
 from __future__ import annotations
 
