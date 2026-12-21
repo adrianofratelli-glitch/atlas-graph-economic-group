@@ -19,7 +19,10 @@ na raiz do workspace).
 
 | Arquivo | Papel |
 |---|---|
-| `App.jsx` (1119 linhas) | componente raiz — estado de toda a tela, orquestra as chamadas à API, monta as abas do inspector |
+| `App.jsx` | componente raiz — cabeçalho e as três colunas |
+| `app/useGrafoEconomico.jsx` | estado de toda a tela e as chamadas à API (era o corpo do `App.jsx`) |
+| `app/Trilho.jsx`, `app/Palco.jsx`, `app/Inspetor.jsx` + `app/Aba*.jsx` | as colunas e cada aba do inspector |
+| `app/comum.jsx`, `app/paineis.jsx` | constantes/formatadores e os painéis pequenos (`CaseCard`, `NodePanel`, `Metric`...) |
 | `GraphCanvas.jsx` (730 linhas) | o canvas `vis-network`: layout, interação, hop sweep, drag/reacomodação |
 | `QueryDetails.jsx` (20 linhas) | painel `<details>` que mostra a pipeline/query executada |
 | `api.js` | wrapper de chamadas HTTP ao backend |
@@ -56,7 +59,7 @@ ordem do roteiro.
 
 `body { overflow: hidden }` e `.app { height: 100dvh }`: a página nunca rola.
 Só o trilho de controles e o corpo do inspector rolam internamente, quando
-precisam. As abas do inspector, confirmadas em `App.jsx` (constante `TABS`, linha 8): `evidence` (Resumo, a primeira), `company` (Empresa), `search` (Busca), `semantic` (Concentração),
+precisam. As abas do inspector, confirmadas em `app/comum.jsx` (constante `TABS`, linha 3): `evidence` (Resumo, a primeira), `company` (Empresa), `search` (Busca), `semantic` (Concentração),
 `visibility` (Visibilidade), `alerts` (Alertas). Existe também a rota `/evidence` (`main.jsx`, linha 10), que renderiza a `ValidationPage`.
 A `ValidationPage` tem três seções: 01 auditoria dos grupos de vitrine e 02 curva de
 profundidade (ambas de `/evidence/results.json`), e 03 comparação com PostgreSQL, lida
@@ -231,8 +234,8 @@ de "reconectando". Os alertas persistidos seguem em `/api/alerts/recent`.
 
 Todo evento SSE chamava `setTab('alerts')`. Durante um `update_many` grande a
 interface pulava para Alertas a cada poucos segundos e ficava impossível
-digitar numa caixa de busca. Hoje só `review_opened` troca de aba (`App.jsx`
-linha 104); `review_closed` fica na lista sem sequestrar a tela. O `$match`
+digitar numa caixa de busca. Hoje nenhum evento troca de aba: `review_opened` e
+`review_closed` só entram na lista de Alertas (`frontend/src/app/useGrafoEconomico.jsx:103`). O `$match`
 do lado do servidor fecha o mesmo buraco pelo outro lado: o listener só
 publica quando `credit_status` muda de verdade, então uma carga em lote
 nunca chega ao SSE.
