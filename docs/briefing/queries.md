@@ -124,9 +124,9 @@ vez de deixar a exceção subir (`_falha()`, linhas 62–68).
 
 ## 2. Escopo de visibilidade — `backend/app/db/hierarchy.py`
 
-### 2.1 `_subordinados_pipeline()` / `team()` / `portfolio()` (linhas 37–184)
+### 2.1 `_subordinados_pipeline()` / `portfolio()` (linhas 37–167)
 
-**Onde:** `backend/app/db/hierarchy.py:81-186`, chamada por
+**Onde:** `backend/app/db/hierarchy.py:64-169`, chamada por
 `GET /api/hierarchy/{advisor_id}/portfolio` em `backend/main.py:231`.
 
 **O que faz:** dado um `advisor_id`, desce a árvore de `advisors.reports_to`
@@ -177,9 +177,9 @@ base tem crédito, e é a exposição que carrega o número; `advisor_id` foi
 denormalizado para `credit_exposure` (pelo gerador, não por um listener — ver
 `architecture.md`), e a carteira virou `$match` indexado + `$group`: 462 ms.
 
-### 2.2 `can_see()` (linhas 187–253)
+### 2.2 `can_see()` (linhas 170–236)
 
-**Onde:** `backend/app/db/hierarchy.py:187-253`, chamada por
+**Onde:** `backend/app/db/hierarchy.py:170-236`, chamada por
 `GET /api/hierarchy/{advisor_id}/can-see/{cnpj}` em `backend/main.py:252`.
 
 **O que faz:** parte da empresa, salta para o assessor dono da conta via

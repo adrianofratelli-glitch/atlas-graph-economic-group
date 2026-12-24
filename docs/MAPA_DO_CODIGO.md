@@ -69,8 +69,8 @@ A tela é uma só (`frontend/src/App.jsx`, partes em `frontend/src/app/`). Toda 
 | **Atualizar consulta** | `app/Trilho.jsx:65` (`carrega`) | `GET /api/group/{cnpj}` | `main.py:208` | idem | idem |
 | Aba **Concentração** (automática ao mudar o grupo) | `app/useGrafoEconomico.jsx:326` (efeito) -> `api.concentration` | `POST /api/analysis/concentration` | `main.py:335` (`group_concentration`) | `app/db/concentration.py::group_concentration` (`:24`) | `companies`: aggregate com `$lookup` (`:35-40`); `activities`: `find_one` do vetor (`:93`), aggregate com `$vectorSearch` exato (`:108`, `:114`) |
 | Aba **Busca** (formulário) | `app/useGrafoEconomico.jsx:308` (`doSearch`), form `app/AbaBusca.jsx:19` | `POST /api/search/companies` | `main.py:318` (`search_companies`) | `app/db/search.py::resolve_company` (`:142`); sócios por `_busca_socios` (`:65`) | `companies`: aggregate com `$search` composto (`:190`, `:231`); `people`: `$search` (`:92`, `:113`) + `$lookup` em `ownership` (`:105`) |
-| Aba **Visibilidade**: trocar usuário | `app/AbaVisibilidade.jsx:22` (`setVis`), efeito `app/useGrafoEconomico.jsx:68` | `GET /api/hierarchy/{advisor_id}/portfolio` | `main.py:232` (`advisor_portfolio`) | `app/db/hierarchy.py::portfolio` (`:78`); equipe por `_subordinados_pipeline` (`:37`) | `advisors`: aggregate com `$graphLookup` (`:40`) e `$lookup` (`:99`, `:126`; aggregate `:139`) |
-| Aba **Visibilidade**: o usuário vê esta empresa? | `app/useGrafoEconomico.jsx:81` (efeito) | `GET /api/hierarchy/{advisor_id}/can-see/{cnpj}` | `main.py:253` (`advisor_can_see`) | `hierarchy.py::can_see` (`:187`) | `companies`: aggregate com `$lookup` + `$graphLookup` (`:201-209`) |
+| Aba **Visibilidade**: trocar usuário | `app/AbaVisibilidade.jsx:22` (`setVis`), efeito `app/useGrafoEconomico.jsx:68` | `GET /api/hierarchy/{advisor_id}/portfolio` | `main.py:232` (`advisor_portfolio`) | `app/db/hierarchy.py::portfolio` (`:61`); equipe por `_subordinados_pipeline` (`:37`) | `advisors`: aggregate com `$graphLookup` (`:40`) e `$lookup` (`:82`, `:109`; aggregate `:122`) |
+| Aba **Visibilidade**: o usuário vê esta empresa? | `app/useGrafoEconomico.jsx:81` (efeito) | `GET /api/hierarchy/{advisor_id}/can-see/{cnpj}` | `main.py:253` (`advisor_can_see`) | `hierarchy.py::can_see` (`:170`) | `companies`: aggregate com `$lookup` + `$graphLookup` (`:184-192`) |
 | Aba **Alertas** (tempo real) | `app/useGrafoEconomico.jsx:95` (`EventSource('/api/alerts/stream')`) | `GET /api/alerts/stream` (SSE) | `main.py:401` (`alerts_stream`) | `AlertHub.subscribe` (`services/alerts.py:96`), `sse_stream_async` (`:301`) | change stream `companies.watch` (`alerts.py:158`) |
 | Lista de alertas recentes | (rota existe; a tela usa o SSE) | `GET /api/alerts/recent` | `main.py:427` (`alerts_recent`) | `alerts_recent` | `ownership_alerts`: `find` ordenado por `created_at` |
 | **Abrir revisão sobre N empresas** | `app/Trilho.jsx:57` -> `doReview` (`app/useGrafoEconomico.jsx:230`, `api.openReview`) | `POST /api/credit/review` | `main.py:351` (`open_review`) | `credit_decision.py::open_review` (`:127`); verifica o token (`investigation.verify`, `services/investigation.py:48`) | transação `with_transaction` (`credit_decision.py:186`, read concern snapshot): `credit_decisions.find_one`/`insert_one` (`:141`,`:175`), `companies.update_many` (`:163`), `credit_exposure.update_many` (`:169`); guarda em `demo_control` (`:88`,`:95`) |
@@ -93,9 +93,9 @@ Texto completo e explicação: [queries.md](briefing/queries.md). Não há `$reg
 | Status dos índices de Search | `db/search.py::index_status` (`:36`) | `list_search_indexes` | `companies`, `people`, `activities` |
 | Concentração por atividade | `db/concentration.py::group_concentration` (`:24`; aggregate `:35`) | `$lookup` agregando atividades do grupo | `companies`, `activities` |
 | Atividades equivalentes por significado | `concentration.py` (`find_one` `:93`; pipeline `:108`; aggregate `:114`; reuso `:151`) | `$vectorSearch` `exact: true` (consulta = embedding já gravado, sem chamada ao Voyage) + `$meta vectorSearchScore` | `activities` |
-| Equipe do assessor | `db/hierarchy.py::_subordinados_pipeline` (`:37`), `team` (`:61`) | `$graphLookup` em `advisors` por `reports_to` | `advisors` |
-| Carteira do assessor | `hierarchy.py::portfolio` (`:78`, aggregate `:139`) | `$graphLookup` + `$lookup` (`:99`, `:126`) | `advisors`, `companies`, `credit_exposure` |
-| Pode ver esta empresa? | `hierarchy.py::can_see` (`:187`, `:201-209`) | `$lookup` com `$graphLookup` | `companies`, `advisors` |
+| Equipe do assessor | `db/hierarchy.py::_subordinados_pipeline` (`:37`) | `$graphLookup` em `advisors` por `reports_to` | `advisors` |
+| Carteira do assessor | `hierarchy.py::portfolio` (`:61`, aggregate `:122`) | `$graphLookup` + `$lookup` (`:82`, `:109`) | `advisors`, `companies`, `credit_exposure` |
+| Pode ver esta empresa? | `hierarchy.py::can_see` (`:170`, `:184-192`) | `$lookup` com `$graphLookup` | `companies`, `advisors` |
 | Perfis de exemplo | `main.py::hierarchy_roster` (`:265`) | `find_one`, `find` | `economic_groups`, `advisors` |
 | Pontos de entrada | `services/credit_demo.py::_compute_entry_points` (`:46`; `:67`, `:78`, `:83`, `:118`) | `find`, `find_one`, aggregate com `$lookup` | `economic_groups`, `companies`, `credit_exposure` |
 | Abrir revisão (ACID) | `db/credit_decision.py::open_review` (`:127`, `with_transaction` `:186`) | transação multi-coleção, read concern `snapshot` | `credit_decisions`, `companies`, `credit_exposure`, `demo_control` |
@@ -132,7 +132,7 @@ Texto completo e explicação: [queries.md](briefing/queries.md). Não há `$reg
 - Adicionar uma rota -> `backend/main.py` + consulta em `backend/app/db/`; expor em `frontend/src/api.js`.
 - Regra de busca por nome -> `backend/app/db/search.py` (`_clausulas` `:53`); definição do índice em `schema/search_indexes.py`.
 - Análise de concentração -> `backend/app/db/concentration.py`.
-- Regra de visibilidade por hierarquia -> `backend/app/db/hierarchy.py` (`can_see` `:187`, `portfolio` `:78`).
+- Regra de visibilidade por hierarquia -> `backend/app/db/hierarchy.py` (`can_see` `:170`, `portfolio` `:61`).
 - O que a transação de revisão altera -> `backend/app/db/credit_decision.py::open_review` (`:127`).
 - Condição que dispara alerta -> filtro `$match` do watch em `backend/app/services/alerts.py:141-150`.
 - Solicitantes que aparecem no seletor -> `backend/app/services/credit_demo.py::_compute_entry_points` (`:46`) e a carga `economic_groups` em `data-generator/generate_ownership.py`.

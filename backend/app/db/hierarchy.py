@@ -58,23 +58,6 @@ def _subordinados_pipeline(advisor_id: str) -> list[dict[str, Any]]:
     ]
 
 
-def team(advisor_id: str) -> dict[str, Any] | None:
-    """O usuário e todo mundo abaixo dele. Um assessor devolve equipe vazia."""
-    docs = with_retry(
-        lambda: bounded_aggregate(get_db().advisors, _subordinados_pipeline(advisor_id)),
-        "equipe do assessor",
-    )
-    return docs[0] if docs else None
-
-
-def scope_ids(advisor_id: str) -> list[str]:
-    """Ids de assessores cuja carteira este usuário pode ver, incluindo ele mesmo."""
-    doc = team(advisor_id)
-    if not doc:
-        return []
-    return [advisor_id] + [e["id"] for e in doc["equipe"]]
-
-
 def portfolio(advisor_id: str, limite_empresas: int = 50) -> dict[str, Any]:
     """Carteira consolidada do escopo do usuário.
 
